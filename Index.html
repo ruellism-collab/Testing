@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    .menu {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ddd;
+      font-weight: bold;
+    }
+
+    button.active {
+      background: #263b55;
+      color: white;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #555;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      background: white;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: #fff;
+      border: 1px solid #e2e5e9;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #263b55;
+      min-height: 20px;
+    }
+
+    .summary-number {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .table-card {
+      background: white;
+      border: 1px solid #e2e5e9;
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .table-title {
+      background: #263b55;
+      color: white;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 500px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 9px;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    th {
+      background: #edf0f4;
+      color: #263b55;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    td {
+      overflow-wrap: anywhere;
+    }
+
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .message {
+      color: #777;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .error {
+      color: #b42318;
+    }
+
+    a {
+      color: #1769aa;
+      font-weight: bold;
+    }
+
+    .camp-table {
+      min-width: 1000px;
+    }
+
+    .monthly-filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 14px;
+      max-width: 800px;
+      margin-bottom: 24px;
+    }
+
+    .monthly-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .monthly-card {
+      background: white;
+      border: 1px solid #e2e5e9;
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+    }
+
+    .monthly-card .summary-number {
+      font-size: 36px;
+    }
+
+    .monthly-info {
+      color: #666;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    @media(max-width: 950px) {
+      .summary-grid,
+      .tables-grid {
+        grid-template-columns: repeat(3, minmax(280px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+
+      .filters,
+      .monthly-filters {
+        grid-template-columns: 1fr;
+      }
+
+      .monthly-summary {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>CAMP MONITORING</h1>
+    <p class="subtitle">Punishment Monitoring System</p>
+
+    <div class="menu">
+      <button class="active"
+        onclick="showPage('dashboard', this)">
+        Dashboard Checker
+      </button>
+
+      <button onclick="showPage('camp', this)">
+        My Camp
+      </button>
+
+      <button onclick="showPage('monthly', this)">
+        Monthly Recap
+      </button>
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard" class="card">
+
+      <h2>Dashboard Checker</h2>
+      <p>Check member punishment records.</p>
+
+      <div class="filters">
+
+        <div>
+          <label>Start Date</label>
+          <input type="date" id="startDate"
+            onchange="loadDashboard()">
+        </div>
+
+        <div>
+          <label>Finish Date</label>
+          <input type="date" id="finishDate"
+            onchange="loadDashboard()">
+        </div>
+
+        <div>
+          <label>Select Camp</label>
+          <select id="campSelect"
+            onchange="loadDashboard()">
+            <option value="">Select Camp</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div id="dashboardMessage" class="message">
+        Select a camp to view punishment records.
+      </div>
+
+      <div id="dashboardContent" hidden>
+
+        <div class="summary-grid">
+
+          <div class="summary-card">
+            <div class="summary-title">ENGLISH AREA</div>
+            <div class="summary-number" id="eaCount">0</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-title">FAILED SPIES</div>
+            <div class="summary-number" id="spyCount">0</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-title">REGULATION VIOLATIONS</div>
+            <div class="summary-number" id="violationCount">0</div>
+          </div>
+
+        </div>
+
+        <div class="tables-grid">
+
+          <div class="table-card">
+            <div class="table-title">ENGLISH AREA</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>NAME</th>
+                    <th>CAMP</th>
+                    <th>POINTS</th>
+                    <th>PROOF</th>
+                  </tr>
+                </thead>
+                <tbody id="eaBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-title">FAILED SPIES</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>NAME</th>
+                    <th>CAMP</th>
+                    <th>COMMITMENT</th>
+                    <th>PROOF</th>
+                  </tr>
+                </thead>
+                <tbody id="spyBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-title">VIOLATION RECORDS</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>NAME</th>
+                    <th>CAMP</th>
+                    <th>DESCRIPTION</th>
+                    <th>COMMITMENT</th>
+                    <th>PROOF</th>
+                  </tr>
+                </thead>
+                <tbody id="violationBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- MY CAMP -->
+
+    <section id="camp" class="card" hidden>
+
+      <h2>My Camp</h2>
+      <p>View punishment records from a selected camp.</p>
+
+      <div style="max-width:400px;">
+        <label>Select Camp</label>
+        <select id="myCampSelect"
+          onchange="loadCamp()">
+          <option value="">Select Camp</option>
+        </select>
+      </div>
+
+      <div id="campResult" class="message">
+        Select a camp to view its records.
+      </div>
+
+    </section>
+
+    <!-- MONTHLY RECAP -->
+
+    <section id="monthly" class="card" hidden>
+
+      <h2>Monthly Recap</h2>
+      <p>View monthly punishment totals by camp.</p>
+
+      <div class="monthly-filters">
+
+        <div>
+          <label>Select Camp</label>
+          <select id="monthlyCampSelect"
+            onchange="loadMonthlyRecap()">
+            <option value="">Select Camp</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Select Month</label>
+          <select id="monthlyMonthSelect"
+            onchange="loadMonthlyRecap()">
+            <option value="">Select Month</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div id="monthlyMessage" class="message">
+        Select a camp and month to view the recap.
+      </div>
+
+      <div id="monthlyContent" hidden>
+
+        <div class="monthly-info" id="monthlySelection"></div>
+
+        <div class="monthly-summary">
+
+          <div class="monthly-card">
+            <div class="summary-title">
+              BREAKING ENGLISH AREA
+            </div>
+            <div class="summary-number" id="monthlyEA">0</div>
+          </div>
+
+          <div class="monthly-card">
+            <div class="summary-title">
+              FAILED AS A SPY
+            </div>
+            <div class="summary-number" id="monthlySpy">0</div>
+          </div>
+
+          <div class="monthly-card">
+            <div class="summary-title">
+              BREAKING CAMP RULES
+            </div>
+            <div class="summary-number" id="monthlyRules">0</div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+
+    // =================================
+    // NAVIGATION
+    // =================================
+
+    function showPage(page, button) {
+      document.getElementById("dashboard").hidden =
+        page !== "dashboard";
+
+      document.getElementById("camp").hidden =
+        page !== "camp";
+
+      document.getElementById("monthly").hidden =
+        page !== "monthly";
+
+      document.querySelectorAll(".menu button")
+        .forEach(btn => btn.classList.remove("active"));
+
+      button.classList.add("active");
+    }
+
+    // =================================
+    // INITIAL LOAD
+    // =================================
+
+    document.addEventListener("DOMContentLoaded", function() {
+      loadInitialData();
+      loadMonthlyOptions();
+    });
+
+    function loadInitialData() {
+      document.getElementById("dashboardMessage").textContent =
+        "Loading camp list...";
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          const camps = data.camps || [];
+
+          populateCampDropdown("campSelect", camps);
+          populateCampDropdown("myCampSelect", camps);
+
+          document.getElementById("dashboardMessage").textContent =
+            "Select a camp to view punishment records.";
+        })
+        .withFailureHandler(showError)
+        .getInitialData();
+    }
+
+    function populateCampDropdown(id, camps) {
+      const select = document.getElementById(id);
+      select.innerHTML = "";
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = "Select Camp";
+      select.appendChild(first);
+
+      camps.forEach(function(name) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        select.appendChild(option);
+      });
+    }
+
+    // =================================
+    // DASHBOARD
+    // =================================
+
+    function loadDashboard() {
+      const camp = document.getElementById("campSelect").value;
+      const start = document.getElementById("startDate").value;
+      const finish = document.getElementById("finishDate").value;
+
+      const message = document.getElementById("dashboardMessage");
+      const content = document.getElementById("dashboardContent");
+
+      content.hidden = true;
+
+      if (!camp) {
+        message.hidden = false;
+        message.textContent =
+          "Select a camp to view punishment records.";
+        return;
+      }
+
+      if (start && finish && start > finish) {
+        message.hidden = false;
+        message.innerHTML =
+          '<span class="error">Start Date cannot be later than Finish Date.</span>';
+        return;
+      }
+
+      message.hidden = false;
+      message.textContent = "Loading records...";
+
+      google.script.run
+        .withSuccessHandler(renderDashboard)
+        .withFailureHandler(showError)
+        .getDashboardData(start, finish, camp);
+    }
+
+    function renderDashboard(data) {
+      data = data || {};
+
+      const ea = data.englishArea || [];
+      const spy = data.failedSpies || [];
+      const violations = data.regulationViolations || [];
+
+      document.getElementById("eaCount").textContent = ea.length;
+      document.getElementById("spyCount").textContent = spy.length;
+      document.getElementById("violationCount").textContent =
+        violations.length;
+
+      renderRows("eaBody", ea, [
+        "time", "name", "camp", "points", "proof"
+      ]);
+
+      renderRows("spyBody", spy, [
+        "time", "name", "camp", "commitment", "proof"
+      ]);
+
+      renderRows("violationBody", violations, [
+        "time", "name", "camp", "description", "commitment", "proof"
+      ]);
+
+      document.getElementById("dashboardMessage").hidden = true;
+      document.getElementById("dashboardContent").hidden = false;
+    }
+
+    function renderRows(bodyId, rows, fields) {
+      const body = document.getElementById(bodyId);
+      body.innerHTML = "";
+
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = fields.length;
+        td.textContent = "No records";
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+      }
+
+      rows.forEach(function(row) {
+        const tr = document.createElement("tr");
+
+        fields.forEach(function(field) {
+          const td = document.createElement("td");
+
+          if (field === "proof") {
+            td.innerHTML = makeProofLink(row[field]);
+          } else {
+            td.textContent = row[field] || "";
+          }
+
+          tr.appendChild(td);
+        });
+
+        body.appendChild(tr);
+      });
+    }
+
+    // =================================
+    // MY CAMP
+    // =================================
+
+    function loadCamp() {
+      const camp = document.getElementById("myCampSelect").value;
+      const result = document.getElementById("campResult");
+
+      if (!camp) {
+        result.textContent = "Select a camp to view its records.";
+        return;
+      }
+
+      result.textContent = "Loading camp records...";
+
+      google.script.run
+        .withSuccessHandler(renderCamp)
+        .withFailureHandler(function(error) {
+          result.innerHTML =
+            '<span class="error">' +
+            escapeHTML(error.message) +
+            '</span>';
+        })
+        .getCampData(camp);
+    }
+
+    function renderCamp(data) {
+      const result = document.getElementById("campResult");
+
+      if (!data || !data.headers || !data.headers.length) {
+        result.textContent = "No camp data found.";
+        return;
+      }
+
+      let html = '<div class="table-wrap"><table class="camp-table"><thead><tr>';
+
+      data.headers.forEach(function(header) {
+        html += '<th>' + escapeHTML(header) + '</th>';
+      });
+
+      html += '</tr></thead><tbody>';
+
+      if (!data.rows || !data.rows.length) {
+        html += '<tr><td colspan="' + data.headers.length +
+          '">No records found.</td></tr>';
+      } else {
+        data.rows.forEach(function(row) {
+          html += '<tr>';
+
+          row.forEach(function(value, index) {
+            if (index === 8) {
+              html += '<td>' + makeProofLink(value) + '</td>';
+            } else {
+              html += '<td>' + escapeHTML(value) + '</td>';
+            }
+          });
+
+          html += '</tr>';
+        });
+      }
+
+      html += '</tbody></table></div>';
+      html += '<p>Total records: ' + (data.rows || []).length + '</p>';
+
+      result.innerHTML = html;
+    }
+
+    // =================================
+    // MONTHLY RECAP OPTIONS
+    // =================================
+
+    function loadMonthlyOptions() {
+      const message = document.getElementById("monthlyMessage");
+      message.textContent = "Loading monthly recap options...";
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          populateCampDropdown(
+            "monthlyCampSelect",
+            data.camps || []
+          );
+
+          populateMonthDropdown(data.months || []);
+
+          if (!(data.camps || []).length || !(data.months || []).length) {
+            message.textContent =
+              "No camp or month data found in the RECAP sheet.";
+          } else {
+            message.textContent =
+              "Select a camp and month to view the recap.";
+          }
+        })
+        .withFailureHandler(function(error) {
+          message.innerHTML =
+            '<span class="error">' +
+            escapeHTML(error.message || error) +
+            '</span>';
+        })
+        .getMonthlyRecapOptions();
+    }
+
+    function populateMonthDropdown(months) {
+      const select = document.getElementById("monthlyMonthSelect");
+      select.innerHTML = "";
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = "Select Month";
+      select.appendChild(first);
+
+      months.forEach(function(month) {
+        const option = document.createElement("option");
+        option.value = month;
+        option.textContent = month;
+        select.appendChild(option);
+      });
+    }
+
+    // =================================
+    // MONTHLY RECAP DATA
+    // =================================
+
+    function loadMonthlyRecap() {
+      const camp = document.getElementById("monthlyCampSelect").value;
+      const month = document.getElementById("monthlyMonthSelect").value;
+
+      const message = document.getElementById("monthlyMessage");
+      const content = document.getElementById("monthlyContent");
+
+      content.hidden = true;
+
+      if (!camp || !month) {
+        message.hidden = false;
+        message.textContent =
+          "Select a camp and month to view the recap.";
+        return;
+      }
+
+      message.hidden = false;
+      message.textContent = "Loading monthly recap...";
+
+      google.script.run
+        .withSuccessHandler(renderMonthlyRecap)
+        .withFailureHandler(function(error) {
+          content.hidden = true;
+          message.hidden = false;
+          message.innerHTML =
+            '<span class="error">' +
+            escapeHTML(error.message || error) +
+            '</span>';
+        })
+        .getMonthlyRecapData(camp, month);
+    }
+
+    function renderMonthlyRecap(data) {
+      const message = document.getElementById("monthlyMessage");
+      const content = document.getElementById("monthlyContent");
+
+      if (!data) {
+        message.textContent = "No monthly recap data found.";
+        content.hidden = true;
+        return;
+      }
+
+      document.getElementById("monthlySelection").textContent =
+        data.camp + " — " + data.month;
+
+      document.getElementById("monthlyEA").textContent =
+        data.englishArea || "0";
+
+      document.getElementById("monthlySpy").textContent =
+        data.failedSpies || "0";
+
+      document.getElementById("monthlyRules").textContent =
+        data.regulationViolations || "0";
+
+      message.hidden = true;
+      content.hidden = false;
+    }
+
+    // =================================
+    // HELPERS
+    // =================================
+
+    function escapeHTML(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function makeProofLink(value) {
+      const url = String(value || "").trim();
+
+      if (!/^https?:\/\/\S+$/i.test(url)) {
+        return escapeHTML(url);
+      }
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Open Proof";
+
+      return link.outerHTML;
+    }
+
+    function showError(error) {
+      const message = error && error.message
+        ? error.message
+        : String(error);
+
+      document.getElementById("dashboardMessage").hidden = false;
+      document.getElementById("dashboardMessage").innerHTML =
+        '<span class="error">' + escapeHTML(message) + '</span>';
+    }
+
+  </script>
+</body>
+</html>
