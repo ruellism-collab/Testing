@@ -1,0 +1,71 @@
+// =====================================
+// NETLIFY API ENDPOINT
+// Paste this block at the VERY END of the existing Code.gs.
+// Set Script Property API_SECRET to the same secret configured in Netlify.
+// =====================================
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(
+      e && e.postData && e.postData.contents
+        ? e.postData.contents
+        : "{}"
+    );
+
+    const expectedSecret = PropertiesService
+      .getScriptProperties()
+      .getProperty("API_SECRET");
+
+    if (!expectedSecret || payload.secret !== expectedSecret) {
+      return netlifyJson_({
+        ok: false,
+        error: "Unauthorized."
+      });
+    }
+
+    const args = Array.isArray(payload.args) ? payload.args : [];
+    let data;
+
+    switch (payload.action) {
+      case "getInitialData":
+        data = getInitialData();
+        break;
+
+      case "getDashboardData":
+        data = getDashboardData(args[0], args[1], args[2]);
+        break;
+
+      case "getCampData":
+        data = getCampData(args[0]);
+        break;
+
+      case "getMonthlyRecapOptions":
+        data = getMonthlyRecapOptions();
+        break;
+
+      case "getMonthlyRecapData":
+        data = getMonthlyRecapData(args[0], args[1]);
+        break;
+
+      default:
+        throw new Error("Unknown API action.");
+    }
+
+    return netlifyJson_({
+      ok: true,
+      data: data
+    });
+
+  } catch (error) {
+    return netlifyJson_({
+      ok: false,
+      error: error && error.message ? error.message : String(error)
+    });
+  }
+}
+
+function netlifyJson_(value) {
+  return ContentService
+    .createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}
